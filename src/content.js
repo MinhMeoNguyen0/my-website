@@ -5,6 +5,7 @@ const GH = "https://github.com/MinhMeoNguyen0";
 const BASE = import.meta.env.BASE_URL; // asset URLs stay correct under any deploy path
 const RESUME = `${BASE}Minh_Nguyen_Resume.pdf`;
 const DRIFT = "https://8bit-drift.vercel.app/";
+const JIGSAW_SITE = "https://worldjigsaw.com/";
 
 const chips = (list) => `<div class="chips">${list.map((s) => `<span>${s}</span>`).join("")}</div>`;
 
@@ -107,7 +108,7 @@ export const SECTIONS = [
         <header><h3>World Jigsaw — Shared Daily Puzzle</h3><span>2026</span></header>
         <p>One jigsaw for the whole world each day: five moves per anonymous player, live previews, Undo / Confirm and short live chat. Java 21 / Spring Boot services with PostgreSQL behind a React + SVG client. The local game works; the public release is still in progress.</p>
         ${chips(["React", "TypeScript", "Java 21", "Spring Boot", "PostgreSQL", "WebSocket"])}
-        <div class="links"><a class="btn ghost" href="${GH}/world-jigsaw" target="_blank" rel="noopener">Code ↗</a></div>
+        <div class="links"><a class="btn" href="${JIGSAW_SITE}" target="_blank" rel="noopener">Website ↗</a><a class="btn ghost" href="${GH}/world-jigsaw" target="_blank" rel="noopener">Code ↗</a></div>
       </article>
       <article class="proj">
         <header><h3>Jevsume — ATS Resume Review</h3><span>2026</span></header>
@@ -158,9 +159,9 @@ export const SECTIONS = [
         <li><b>No sign-up:</b> anonymous identities and basic rate limits, with attribution planned to be anonymised after 30 days.</li>
         <li><b>Stack:</b> a React + SVG front end, Java 21 / Spring Boot services, PostgreSQL and a separate Java chat relay, tied together by shared JSON-schema contracts.</li>
       </ul>
-      <p class="muted">Status: the local game works; the public release is still unfinished — like the puzzle on my wall.</p>
+      <p class="muted">Status: the local game works; the public release is still unfinished — like the puzzle on my wall. worldjigsaw.com is up with a “coming soon” page.</p>
       ${chips(["React", "TypeScript", "SVG", "Java 21", "Spring Boot", "PostgreSQL", "WebSocket", "SSE", "Docker"])}
-      <div class="links"><a class="btn" href="${GH}/world-jigsaw" target="_blank" rel="noopener">Code ↗</a></div>`,
+      <div class="links"><a class="btn" href="${JIGSAW_SITE}" target="_blank" rel="noopener">worldjigsaw.com ↗</a><a class="btn ghost" href="${GH}/world-jigsaw" target="_blank" rel="noopener">Code ↗</a></div>`,
   },
   {
     id: "skills",
