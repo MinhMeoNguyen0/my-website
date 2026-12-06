@@ -277,17 +277,20 @@ export function createWorld({ scene, assets, quality }) {
     scene.add(g);
     register("skills", g, [0, 1.2, 0.8], { radius: 0.36 });
 
-    // mouse and cord (decor); it lives right next to the keyboard so the jigsaw gets the front of the desk
+    // mouse pad, mouse and cord (decor)
+    const pad = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.004, 40), mat(0x2b2c37, { roughness: 0.95 }), { cast: false });
+    pad.scale.set(1.25, 1, 1);
+    pad.position.set(-0.06, 0.002, 0.33);
+    scene.add(pad);
     const mouse = mesh(new THREE.SphereGeometry(1, 16, 10), mat(C.beige, { roughness: 0.5 }));
     mouse.scale.set(0.032, 0.018, 0.05);
-    mouse.position.set(-0.2, 0.006, 0.27);
-    mouse.rotation.y = 0.15;
+    mouse.position.set(-0.03, 0.006, 0.34);
     scene.add(mouse);
     const cord = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.2, 0.006, 0.23),
-      new THREE.Vector3(-0.23, 0.003, 0.1),
-      new THREE.Vector3(-0.26, 0.003, -0.08),
-      new THREE.Vector3(-0.27, 0.005, -0.25),
+      new THREE.Vector3(-0.03, 0.006, 0.29),
+      new THREE.Vector3(-0.05, 0.003, 0.15),
+      new THREE.Vector3(-0.15, 0.003, 0.0),
+      new THREE.Vector3(-0.26, 0.005, -0.2),
       new THREE.Vector3(-0.3, 0.06, -0.45),
     ]);
     scene.add(mesh(new THREE.TubeGeometry(cord, 60, 0.003, 6), mat(0x8a8268)));
@@ -743,63 +746,66 @@ export function createWorld({ scene, assets, quality }) {
     });
   });
 
-  /* ------------------------------------------------------------ unfinished jigsaw (World Jigsaw) */
-  step("Spilling the jigsaw pieces", () => {
+  /* ------------------------------------------------------------ unfinished jigsaw on the wall (World Jigsaw) */
+  step("Hanging up the jigsaw", () => {
     const { cols, rows, missing } = JIGSAW;
-    const cs = 0.04;
+    const cs = 0.078;
     const BW = cols * cs, BH = rows * cs;
     const g = new THREE.Group();
-    g.position.set(0.03, 0, 0.29);
+    g.position.set(-0.12, 0.83, -0.82); // flush with the wall, above the lamp
     scene.add(g);
 
-    // a white puzzle board holds the picture and the loose pieces
-    const whiteBoard = box(0.32, 0.008, 0.34, mat(0xf4f2ea, { roughness: 0.55 }), 0, 0.004, 0.04);
-    whiteBoard.rotation.y = 0.03;
-    g.add(whiteBoard);
-    const lift = 0.008;
-
+    // white foam board with the puzzle glued on
+    const mount = 0.07;
+    const foam = box(BW + mount, BH + mount, 0.014, mat(0xf4f2ea, { roughness: 0.55 }), 0, 0, 0.007);
+    g.add(foam);
     const tex = jigsawTextures();
-    const board = new THREE.Group();
-    board.rotation.y = 0.1;
-    board.position.y = lift;
-    g.add(board);
-    board.add(box(BW + 0.012, 0.005, BH + 0.012, mat(0x34374a, { roughness: 0.9 }), 0, 0.0025, 0));
-    const face = mesh(new THREE.PlaneGeometry(BW, BH).rotateX(-Math.PI / 2), mat(0xffffff, { map: tex.board, roughness: 0.5 }), { cast: false });
-    face.position.y = 0.0053;
-    board.add(face);
+    const face = mesh(new THREE.PlaneGeometry(BW, BH), mat(0xffffff, { map: tex.board, roughness: 0.5 }), { cast: false });
+    face.position.z = 0.0145;
+    g.add(face);
+
+    // a picture ledge holds the pieces that haven't made it onto the board yet
+    const wood = mat(0xb08a5a, { roughness: 0.7 });
+    const ledgeY = -(BH + mount) / 2;
+    g.add(box(BW + mount, 0.012, 0.115, wood, 0, ledgeY - 0.006, 0.0575));
+    g.add(box(BW + mount, 0.026, 0.008, wood, 0, ledgeY - 0.013, 0.115));
 
     // loose pieces cut from the same picture, with the same tabs
-    const flip = (s) => ({
-      moveTo: (x, y) => s.moveTo(x, -y),
-      lineTo: (x, y) => s.lineTo(x, -y),
-      bezierCurveTo: (a, b, c, d, e, f) => s.bezierCurveTo(a, -b, c, -d, e, -f),
-      closePath: () => s.closePath(),
+    const flip = (sh) => ({
+      moveTo: (x, y) => sh.moveTo(x, -y),
+      lineTo: (x, y) => sh.lineTo(x, -y),
+      bezierCurveTo: (a1, b1, c1, d1, e1, f1) => sh.bezierCurveTo(a1, -b1, c1, -d1, e1, -f1),
+      closePath: () => sh.closePath(),
     });
     const faceMat = mat(0xffffff, { map: tex.image, roughness: 0.5 });
     const sideMat = mat(0xd8cdb4, { roughness: 0.9 });
     const loose = [
       // [cell row, cell col, x, z, rotation]
-      [2, 3, -0.09, 0.158, 0.5],
-      [3, 3, -0.02, 0.172, -0.8],
-      [1, 4, 0.06, 0.15, 2.3],
-      [4, 1, 0.13, 0.168, 1.1],
+      [2, 3, -0.18, 0.058, 0.4],
+      [3, 3, -0.06, 0.062, -0.6],
+      [1, 4, 0.06, 0.055, 2.3],
+      [4, 1, 0.18, 0.062, 1.1],
     ];
     for (const [r, c, x, z, rot] of loose) {
       if (!missing.some(([mr, mc]) => mr === r && mc === c)) continue;
       const shape = new THREE.Shape();
       tracePiece(flip(shape), r, c, cs);
-      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.003, bevelEnabled: false, curveSegments: 6 });
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.005, bevelEnabled: false, curveSegments: 6 });
       const p = geo.attributes.position, uv = geo.attributes.uv;
       for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / BW, 1 + p.getY(i) / BH);
       geo.translate(-(c + 0.5) * cs, (r + 0.5) * cs, 0);
       geo.rotateX(-Math.PI / 2);
       const piece = mesh(geo, [faceMat, sideMat]);
-      piece.position.set(x, lift, z);
+      piece.position.set(x, ledgeY, z);
       piece.rotation.y = rot;
       g.add(piece);
     }
 
-    register("jigsaw", g, [0, 1.5, 0.7], { radius: 0.21, center: new THREE.Vector3(0.03, 0.012, 0.33) });
+    register("jigsaw", g, [0, 0.12, 1], {
+      radius: 0.33,
+      center: new THREE.Vector3(-0.12, 0.8, -0.8),
+      hotspot: new THREE.Vector3(-0.12, 0.86, -0.74),
+    });
   });
 
   /* ------------------------------------------------------------ paper stacks + tray (decor) */

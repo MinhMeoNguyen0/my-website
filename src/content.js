@@ -158,7 +158,7 @@ export const SECTIONS = [
         <li><b>No sign-up:</b> anonymous identities and basic rate limits, with attribution planned to be anonymised after 30 days.</li>
         <li><b>Stack:</b> a React + SVG front end, Java 21 / Spring Boot services, PostgreSQL and a separate Java chat relay, tied together by shared JSON-schema contracts.</li>
       </ul>
-      <p class="muted">Status: the local game works; the public release is still unfinished — like the puzzle on my desk.</p>
+      <p class="muted">Status: the local game works; the public release is still unfinished — like the puzzle on my wall.</p>
       ${chips(["React", "TypeScript", "SVG", "Java 21", "Spring Boot", "PostgreSQL", "WebSocket", "SSE", "Docker"])}
       <div class="links"><a class="btn" href="${GH}/world-jigsaw" target="_blank" rel="noopener">Code ↗</a></div>`,
   },
