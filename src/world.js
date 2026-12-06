@@ -277,20 +277,17 @@ export function createWorld({ scene, assets, quality }) {
     scene.add(g);
     register("skills", g, [0, 1.2, 0.8], { radius: 0.36 });
 
-    // mouse pad, mouse and cord (decor)
-    const pad = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.004, 40), mat(0x2b2c37, { roughness: 0.95 }), { cast: false });
-    pad.scale.set(1.25, 1, 1);
-    pad.position.set(-0.06, 0.002, 0.33);
-    scene.add(pad);
+    // mouse and cord (decor); it lives right next to the keyboard so the jigsaw gets the front of the desk
     const mouse = mesh(new THREE.SphereGeometry(1, 16, 10), mat(C.beige, { roughness: 0.5 }));
     mouse.scale.set(0.032, 0.018, 0.05);
-    mouse.position.set(-0.03, 0.006, 0.34);
+    mouse.position.set(-0.2, 0.006, 0.27);
+    mouse.rotation.y = 0.15;
     scene.add(mouse);
     const cord = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.03, 0.006, 0.29),
-      new THREE.Vector3(-0.05, 0.003, 0.15),
-      new THREE.Vector3(-0.15, 0.003, 0.0),
-      new THREE.Vector3(-0.26, 0.005, -0.2),
+      new THREE.Vector3(-0.2, 0.006, 0.23),
+      new THREE.Vector3(-0.23, 0.003, 0.1),
+      new THREE.Vector3(-0.26, 0.003, -0.08),
+      new THREE.Vector3(-0.27, 0.005, -0.25),
       new THREE.Vector3(-0.3, 0.06, -0.45),
     ]);
     scene.add(mesh(new THREE.TubeGeometry(cord, 60, 0.003, 6), mat(0x8a8268)));
@@ -752,7 +749,7 @@ export function createWorld({ scene, assets, quality }) {
     const cs = 0.04;
     const BW = cols * cs, BH = rows * cs;
     const g = new THREE.Group();
-    g.position.set(0.655, 0, 0.3);
+    g.position.set(0.04, 0, 0.29);
     scene.add(g);
 
     const tex = jigsawTextures();
@@ -795,7 +792,7 @@ export function createWorld({ scene, assets, quality }) {
       g.add(piece);
     }
 
-    register("jigsaw", g, [0, 1.5, 0.7], { radius: 0.17, center: new THREE.Vector3(0.655, 0.005, 0.34) });
+    register("jigsaw", g, [0, 1.5, 0.7], { radius: 0.17, center: new THREE.Vector3(0.04, 0.005, 0.33) });
   });
 
   /* ------------------------------------------------------------ paper stacks + tray (decor) */
