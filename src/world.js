@@ -749,12 +749,19 @@ export function createWorld({ scene, assets, quality }) {
     const cs = 0.04;
     const BW = cols * cs, BH = rows * cs;
     const g = new THREE.Group();
-    g.position.set(0.04, 0, 0.29);
+    g.position.set(0.03, 0, 0.29);
     scene.add(g);
+
+    // a white puzzle board holds the picture and the loose pieces
+    const whiteBoard = box(0.32, 0.008, 0.34, mat(0xf4f2ea, { roughness: 0.55 }), 0, 0.004, 0.04);
+    whiteBoard.rotation.y = 0.03;
+    g.add(whiteBoard);
+    const lift = 0.008;
 
     const tex = jigsawTextures();
     const board = new THREE.Group();
     board.rotation.y = 0.1;
+    board.position.y = lift;
     g.add(board);
     board.add(box(BW + 0.012, 0.005, BH + 0.012, mat(0x34374a, { roughness: 0.9 }), 0, 0.0025, 0));
     const face = mesh(new THREE.PlaneGeometry(BW, BH).rotateX(-Math.PI / 2), mat(0xffffff, { map: tex.board, roughness: 0.5 }), { cast: false });
@@ -787,12 +794,12 @@ export function createWorld({ scene, assets, quality }) {
       geo.translate(-(c + 0.5) * cs, (r + 0.5) * cs, 0);
       geo.rotateX(-Math.PI / 2);
       const piece = mesh(geo, [faceMat, sideMat]);
-      piece.position.set(x, 0, z);
+      piece.position.set(x, lift, z);
       piece.rotation.y = rot;
       g.add(piece);
     }
 
-    register("jigsaw", g, [0, 1.5, 0.7], { radius: 0.17, center: new THREE.Vector3(0.04, 0.005, 0.33) });
+    register("jigsaw", g, [0, 1.5, 0.7], { radius: 0.21, center: new THREE.Vector3(0.03, 0.012, 0.33) });
   });
 
   /* ------------------------------------------------------------ paper stacks + tray (decor) */

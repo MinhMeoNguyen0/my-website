@@ -365,6 +365,16 @@ function setupInteraction(world) {
   navHome.addEventListener("click", () => goOverview());
   navToggle.addEventListener("click", () => toggleMenu());
   panel.querySelector(".close").addEventListener("click", () => goOverview());
+  // the About page's cat: tap to pet it
+  panel.addEventListener("click", (e) => {
+    const cat = e.target.closest(".cat");
+    if (!cat) return;
+    cat.classList.remove("petted");
+    void cat.offsetWidth; // restart the heart animation on rapid taps
+    cat.classList.add("petted");
+    clearTimeout(cat.petTimer);
+    cat.petTimer = setTimeout(() => cat.classList.remove("petted"), 1100);
+  });
   panel.querySelector(".prev").addEventListener("click", () => step(-1));
   panel.querySelector(".next").addEventListener("click", () => step(1));
   document.addEventListener("click", (e) => {

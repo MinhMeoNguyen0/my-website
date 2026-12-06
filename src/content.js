@@ -8,6 +8,50 @@ const DRIFT = "https://8bit-drift.vercel.app/";
 
 const chips = (list) => `<div class="chips">${list.map((s) => `<span>${s}</span>`).join("")}</div>`;
 
+// Shields-style badge: optional link, optional text colour for light backgrounds.
+const badge = (label, color, href = "", fg = "#fff") => {
+  const style = `--c:${color};--fg:${fg}`;
+  return href
+    ? `<a class="badge" style="${style}" href="${href}" target="_blank" rel="noopener">${label}</a>`
+    : `<span class="badge" style="${style}">${label}</span>`;
+};
+
+// GitHub-style pinned repo card.
+const pin = (repo, lang, color, blurb) =>
+  `<a class="pin" href="${GH}/${repo}" target="_blank" rel="noopener"><b>${repo}</b><span>${blurb}</span><i><u style="background:${color}"></u>${lang}</i></a>`;
+
+// The desk mascot: a cat typing behind a laptop. Tap it (see main.js) to pet it.
+const CAT = `
+  <figure class="cat" id="cat" role="img" aria-label="A cat typing behind a laptop. Tap it to pet it.">
+    <svg viewBox="0 0 220 190" aria-hidden="true">
+      <g class="c-tail">
+        <path d="M168 152 C206 152 214 112 197 84 C192 77 183 82 187 91 C198 112 192 136 166 138 Z" fill="#e8963c" stroke="#2a2623" stroke-width="3" stroke-linejoin="round" />
+        <path d="M192 98 q6 -3 10 3 M196 114 q6 -3 9 2" stroke="#c8701f" stroke-width="5" fill="none" stroke-linecap="round" />
+      </g>
+      <g class="c-head">
+        <g class="c-ear l"><path d="M62 72 L56 22 L98 52 Z" fill="#e8963c" stroke="#2a2623" stroke-width="3" stroke-linejoin="round" /><path d="M67 62 L65 38 L85 52 Z" fill="#f5b8b0" /></g>
+        <g class="c-ear r"><path d="M158 72 L164 22 L122 52 Z" fill="#e8963c" stroke="#2a2623" stroke-width="3" stroke-linejoin="round" /><path d="M153 62 L155 38 L135 52 Z" fill="#f5b8b0" /></g>
+        <ellipse cx="110" cy="90" rx="57" ry="47" fill="#e8963c" stroke="#2a2623" stroke-width="3" />
+        <path d="M110 46 v15 M95 49 l3 12 M125 49 l-3 12" stroke="#c8701f" stroke-width="4.5" stroke-linecap="round" fill="none" />
+        <ellipse cx="110" cy="106" rx="23" ry="15" fill="#fbefd8" />
+        <g class="c-eyes"><ellipse cx="86" cy="88" rx="7" ry="9.5" fill="#2a2623" /><ellipse cx="134" cy="88" rx="7" ry="9.5" fill="#2a2623" /><circle cx="88.5" cy="84" r="2.6" fill="#fff" /><circle cx="136.5" cy="84" r="2.6" fill="#fff" /></g>
+        <ellipse cx="70" cy="104" rx="8" ry="5" fill="#f08a8a" opacity=".45" /><ellipse cx="150" cy="104" rx="8" ry="5" fill="#f08a8a" opacity=".45" />
+        <path d="M104 99 h12 l-6 7 Z" fill="#e0707a" stroke="#2a2623" stroke-width="1.5" stroke-linejoin="round" />
+        <path d="M110 106 v5 M110 111 q-6 6 -13 2 M110 111 q6 6 13 2" stroke="#2a2623" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <path d="M82 104 l-30 -5 M82 109 l-31 5 M138 104 l30 -5 M138 109 l31 5" stroke="#2a2623" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+      <g class="c-laptop">
+        <rect x="26" y="124" width="168" height="62" rx="7" fill="#cdd2db" stroke="#2a2623" stroke-width="3" />
+        <rect x="32" y="130" width="156" height="6" rx="3" fill="#b8bdc8" />
+        <text x="110" y="168" text-anchor="middle" font-family="VT323, monospace" font-size="34" fill="#2a2623">&lt;/meo&gt;</text>
+        <circle cx="42" cy="176" r="4" fill="#e8a64a" stroke="#2a2623" stroke-width="1.5" /><circle cx="178" cy="176" r="4" fill="#9ff5b4" stroke="#2a2623" stroke-width="1.5" />
+      </g>
+      <g class="c-paw l"><ellipse cx="80" cy="125" rx="15" ry="9" fill="#fbefd8" stroke="#2a2623" stroke-width="3" /><path d="M75 123 v4 M81 122 v5 M87 123 v4" stroke="#2a2623" stroke-width="1.6" stroke-linecap="round" /></g>
+      <g class="c-paw r"><ellipse cx="140" cy="125" rx="15" ry="9" fill="#fbefd8" stroke="#2a2623" stroke-width="3" /><path d="M135 123 v4 M141 122 v5 M147 123 v4" stroke="#2a2623" stroke-width="1.6" stroke-linecap="round" /></g>
+      <g class="c-heart"><path d="M110 30 c-9 -12 -25 2 -11 13 l11 10 l11 -10 c14 -11 -2 -25 -11 -13 Z" fill="#e0505e" stroke="#2a2623" stroke-width="2.5" stroke-linejoin="round" /></g>
+    </svg>
+  </figure>`;
+
 export const PROFILE = {
   name: "Minh Nguyen",
   role: "Software Engineer (Full Stack)",
@@ -191,13 +235,61 @@ export const SECTIONS = [
     id: "about",
     label: "About me",
     hint: "Who's this guy?",
-    title: "Hello, I'm Minh.",
-    kicker: "Full-stack software engineer · Sunnyvale, CA",
+    title: "Hi there 👋",
+    kicker: "README.md · MinhMeoNguyen0",
     html: `
-      <img class="portrait" src="${BASE}me.jpg" alt="Portrait of Minh Nguyen" onerror="this.remove()" />
-      <p>I'm a full-stack engineer who likes building apps and solving both day-to-day and gnarly problems.</p>
-      <p>Today I'm at <b>Walmart Global Tech</b>, building Java / Spring Boot microservices that push 650M+ Kafka messages a day into the catalog. Before that I spent three terms at <b>Everfit.io</b> shipping React, Node.js and AWS features for a fitness-coaching SaaS.</p>
-      <p>I started with a full-stack bootcamp in Ho Chi Minh City, then earned a <b>B.A. in Computer Science</b> at Denison University. On the side I build things like an AI job-application tracker and a one-bit driving game.</p>
+      <div class="hero">
+        <div class="hero-text">
+          <img class="avatar" src="${BASE}me.jpg" alt="Portrait of Minh Nguyen" onerror="this.remove()" />
+          <p class="hello">I'm <b>Minh</b>,<br />alias <b>MinhMeoNguyen0</b>.</p>
+        </div>
+        ${CAT}
+      </div>
+      <p class="typer" aria-label="Full-stack software engineer. Java, Spring Boot and Kafka at Walmart. Building with AI xD.">
+        <span style="--n:28;--i:0">Full-stack software engineer</span>
+        <span style="--n:34;--i:1">Java · Spring Boot · Kafka @ Walmart</span>
+        <span style="--n:19;--i:2">Building with AI xD</span>
+      </p>
+      <h4>Connect with me here:</h4>
+      <div class="badges">
+        ${badge("GitHub", "#181717", GH)}
+        ${badge("LinkedIn", "#0A66C2", "https://www.linkedin.com/in/minhnguyen161/")}
+        ${badge("Email", "#C5392B", "mailto:dminhnguyen161@gmail.com")}
+      </div>
+      <h4>Few things about me</h4>
+      <ul class="icons">
+        <li><span>💼</span>Software Engineer at <b>Walmart Global Tech</b> in Sunnyvale, building Java / Spring Boot services that move 650M+ Kafka messages a day.</li>
+        <li><span>🧑‍💻</span>A full-stack engineer who likes building apps and solving both everyday and gnarly problems.</li>
+        <li><span>🤖</span>Building with AI xD: a job tracker, a shared daily puzzle and a one-bit racer so far. They're all on the desk.</li>
+        <li><span>🐱</span>“Meo” (mèo) is Vietnamese for cat, hence the desk mascot. Tap it.</li>
+        <li><span>🎓</span>B.A. in Computer Science from Denison University, after a full-stack bootcamp in Ho Chi Minh City.</li>
+        <li><span>🧩</span>LeetCode every day, and I can talk about history for hours.</li>
+      </ul>
+      <h4>Lovin' these since forever:</h4>
+      <div class="badges">
+        ${badge("Java", "#E76F00")}${badge("TypeScript", "#3178C6")}${badge("JavaScript", "#F7DF1E", "", "#1b1b1b")}${badge("Python", "#3776AB")}${badge("SQL", "#4F6D8F")}
+      </div>
+      <h4>Frameworks I work with ⚡</h4>
+      <div class="badges">
+        ${badge("Spring Boot", "#6DB33F")}${badge("React", "#20232A", "", "#61DAFB")}${badge("Node.js", "#339933")}${badge("Express", "#111111")}${badge("Hono", "#E36002")}${badge("Vite", "#646CFF")}${badge("Three.js", "#111111")}
+      </div>
+      <h4>Data, cloud &amp; tooling</h4>
+      <div class="badges">
+        ${badge("Kafka", "#231F20")}${badge("PostgreSQL", "#336791")}${badge("Cassandra", "#1287B1")}${badge("Redis", "#DC382D")}${badge("MongoDB", "#47A248")}${badge("Docker", "#2496ED")}${badge("Kubernetes", "#326CE5")}${badge("AWS", "#FF9900", "", "#1b1b1b")}${badge("GitHub Actions", "#2088FF")}${badge("Claude Code", "#D97757")}${badge("Codex", "#10A37F")}
+      </div>
+      <h4>My stats 🌠</h4>
+      <div class="stats">
+        <div class="stat"><b>650M+</b><span>Kafka messages a day on the platform I work on</span></div>
+        <div class="stat"><b>28%</b><span>faster runtime after a Java 8 → 17 migration</span></div>
+        <div class="stat"><b>150+</b><span>high-risk vulnerabilities removed</span></div>
+        <div class="stat"><b>40+</b><span>microservices moved onto central config</span></div>
+      </div>
+      <h4>Pinned</h4>
+      <div class="pins">
+        ${pin("athena", "TypeScript", "#3178C6", "Single-user job tracker that scores jobs against my résumé, ATS-style.")}
+        ${pin("world-jigsaw", "Java", "#E76F00", "Five moves each. One shared puzzle. One world. Every day.")}
+        ${pin("8-Bit-Drift", "JavaScript", "#F7DF1E", "A procedural one-bit driving playground.")}
+      </div>
       <p class="muted">Click around the desk — every object is a section.</p>`,
   },
   {
