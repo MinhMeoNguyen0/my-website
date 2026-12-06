@@ -96,11 +96,12 @@ export function createScreen() {
     ["", 0],
     [" ATHENA     <DIR>   AI JOB TRACKER", 0],
     [" 8BITDRIFT  <DIR>   1-BIT DRIVING", 0],
+    [" WORLDJIG   <DIR>   DAILY PUZZLE", 0],
     [" JEVSUME    <DIR>   ATS REVIEW", 0],
     [" THREADBOT  <DIR>   CRON POSTER", 0],
     [" ENCRYPT    <DIR>   AES WEBAPP", 0],
     ["", 0],
-    ["      5 dir(s)   ∞ ideas free", 0],
+    ["      6 dir(s)   ∞ ideas free", 0],
     ["", 0],
   ];
 
@@ -365,4 +366,271 @@ export function noiseTexture(base, amount = 12, size = 256) {
   ctx.fillRect(0, 0, size, size);
   grain(ctx, size, size, amount);
   return toTexture(c, { repeat: true });
+}
+
+/* ---------- jigsaw puzzle (World Jigsaw) ---------- */
+// 6 x 5 pieces; the pieces listed in `missing` are not on the board yet.
+export const JIGSAW = {
+  cols: 6,
+  rows: 5,
+  missing: [[0, 5], [1, 4], [2, 2], [2, 3], [3, 3], [3, 4], [4, 1], [4, 2]],
+};
+
+// Which side of each interior edge carries the tab. Seeded, so the board texture
+// and the loose 3D pieces always agree.
+const tabs = (() => {
+  let s = 11;
+  const next = () => ((s = (s * 16807) % 2147483647) % 2 ? 1 : -1);
+  const grid = () => Array.from({ length: JIGSAW.rows + 1 }, () => Array.from({ length: JIGSAW.cols + 1 }, next));
+  return { h: grid(), v: grid() };
+})();
+
+// Draws one edge of a piece from (x0,y0) to (x1,y1), clockwise in y-down coordinates.
+// b = +1 bulges outward, -1 inward, 0 is a straight border. `p` is a canvas context or a THREE.Shape.
+function traceEdge(p, x0, y0, x1, y1, b) {
+  if (!b) return p.lineTo(x1, y1);
+  const dx = x1 - x0, dy = y1 - y0;
+  const nx = dy * b, ny = -dx * b;
+  const pt = (s, h) => [x0 + dx * s + nx * h, y0 + dy * s + ny * h];
+  p.lineTo(...pt(0.37, 0));
+  p.bezierCurveTo(...pt(0.42, 0.01), ...pt(0.4, 0.06), ...pt(0.38, 0.09));
+  p.bezierCurveTo(...pt(0.3, 0.19), ...pt(0.7, 0.19), ...pt(0.62, 0.09));
+  p.bezierCurveTo(...pt(0.6, 0.06), ...pt(0.58, 0.01), ...pt(0.63, 0));
+  p.lineTo(x1, y1);
+}
+
+export function tracePiece(p, r, c, cs) {
+  const { rows, cols } = JIGSAW;
+  const top = r > 0 ? tabs.h[r][c] : 0;
+  const bottom = r < rows - 1 ? -tabs.h[r + 1][c] : 0;
+  const left = c > 0 ? tabs.v[r][c] : 0;
+  const right = c < cols - 1 ? -tabs.v[r][c + 1] : 0;
+  const x = c * cs, y = r * cs;
+  p.moveTo(x, y);
+  traceEdge(p, x, y, x + cs, y, top);
+  traceEdge(p, x + cs, y, x + cs, y + cs, right);
+  traceEdge(p, x + cs, y + cs, x, y + cs, bottom);
+  traceEdge(p, x, y + cs, x, y, left);
+  p.closePath();
+}
+
+function ridge(ctx, W, base, amp, freq, phase, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, base + 3);
+  for (let x = 0; x <= W; x += 6) {
+    const t = x / W;
+    const y = base - amp * (0.55 + 0.3 * Math.sin(t * freq * 6.283 + phase) + 0.15 * Math.sin(t * freq * 17 + phase * 2));
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(W, base + 3);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// A dusk harbour with lanterns: every piece shows something different.
+function landscape(ctx, W, H) {
+  const hz = H * 0.58;
+  const sky = ctx.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, "#2a3f7a");
+  sky.addColorStop(0.5, "#c9627f");
+  sky.addColorStop(1, "#ffc98a");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, hz);
+
+  const sx = W * 0.64, sy = hz - H * 0.05, sr = H * 0.085;
+  const halo = ctx.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 4);
+  halo.addColorStop(0, "rgba(255,236,170,0.85)");
+  halo.addColorStop(1, "rgba(255,200,140,0)");
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, W, hz);
+  ctx.fillStyle = "#fff1bd";
+  ctx.beginPath();
+  ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255,175,185,0.5)";
+  for (const [x, y, w] of [[0.18, 0.2, 0.2], [0.5, 0.12, 0.16], [0.86, 0.3, 0.18], [0.3, 0.38, 0.14]]) {
+    ctx.beginPath();
+    ctx.ellipse(W * x, H * y, W * w * 0.5, H * 0.022, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ridge(ctx, W, hz, H * 0.2, 0.9, 0.4, "#7a5f98");
+  ridge(ctx, W, hz + 4, H * 0.14, 1.3, 2.1, "#4d4a85");
+
+  const sea = ctx.createLinearGradient(0, hz, 0, H);
+  sea.addColorStop(0, "#4a78b4");
+  sea.addColorStop(1, "#16305c");
+  ctx.fillStyle = sea;
+  ctx.fillRect(0, hz, W, H - hz);
+  // sun glitter
+  for (let i = 0; i < 26; i++) {
+    const t = i / 26;
+    const y = hz + 6 + Math.pow(t, 1.5) * (H - hz) * 0.85;
+    const w = 14 + t * 130 + ((i * 37) % 23);
+    ctx.fillStyle = `rgba(255,228,160,${0.8 - t * 0.5})`;
+    ctx.fillRect(sx - w / 2 + Math.sin(i * 2.3) * 14, y, w, 3 + t * 3);
+  }
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  for (let i = 0; i < 60; i++) ctx.fillRect(((i * 197) % W), hz + 20 + ((i * 89) % (H - hz - 20)), 26 + (i % 5) * 10, 2);
+
+  // sailboat
+  const bx = W * 0.3, by = hz + H * 0.1;
+  ctx.fillStyle = "#1b1630";
+  ctx.beginPath();
+  ctx.moveTo(bx - 46, by);
+  ctx.lineTo(bx + 46, by);
+  ctx.lineTo(bx + 30, by + 15);
+  ctx.lineTo(bx - 32, by + 15);
+  ctx.fill();
+  ctx.fillRect(bx - 1, by - 74, 3, 74);
+  ctx.fillStyle = "#f5e6c4";
+  ctx.beginPath();
+  ctx.moveTo(bx + 5, by - 72);
+  ctx.lineTo(bx + 5, by - 6);
+  ctx.lineTo(bx + 44, by - 6);
+  ctx.fill();
+  ctx.fillStyle = "#e9ad63";
+  ctx.beginPath();
+  ctx.moveTo(bx - 5, by - 60);
+  ctx.lineTo(bx - 5, by - 6);
+  ctx.lineTo(bx - 34, by - 6);
+  ctx.fill();
+
+  // headland, bottom right
+  ctx.fillStyle = "#1f3b3a";
+  ctx.beginPath();
+  ctx.moveTo(W, H * 0.66);
+  ctx.quadraticCurveTo(W * 0.82, H * 0.7, W * 0.72, H);
+  ctx.lineTo(W, H);
+  ctx.fill();
+
+  // lantern string across the top left
+  ctx.strokeStyle = "#2b2430";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.06);
+  ctx.quadraticCurveTo(W * 0.3, H * 0.2, W * 0.62, H * 0.05);
+  ctx.stroke();
+  const colors = ["#e8412f", "#f2a93a", "#e8412f", "#f6d04a", "#e8412f", "#f2a93a"];
+  colors.forEach((col, i) => {
+    const t = (i + 0.7) / (colors.length + 0.6);
+    const x = W * 0.62 * t;
+    const y = H * (0.06 + 0.15 * 2 * t * (1 - t) * 1.0) + 8;
+    const glow = ctx.createRadialGradient(x, y + 22, 4, x, y + 22, 46);
+    glow.addColorStop(0, "rgba(255,200,110,0.55)");
+    glow.addColorStop(1, "rgba(255,200,110,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 50, y - 24, 100, 100);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 22, 17, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#3a2a1f";
+    ctx.fillRect(x - 8, y - 3, 16, 5);
+    ctx.fillRect(x - 1, y + 44, 2, 14);
+  });
+}
+
+// Returns the assembled-board texture (holes where pieces are missing) and the
+// complete picture, which the loose 3D pieces are cut from.
+export function jigsawTextures() {
+  const { cols, rows, missing } = JIGSAW;
+  const CS = 160, W = cols * CS, H = rows * CS;
+  const [ic, ictx] = canvas(W, H);
+  landscape(ictx, W, H);
+  grain(ictx, W, H, 8);
+
+  const [bc, ctx] = canvas(W, H);
+  ctx.fillStyle = "#454a63";
+  ctx.fillRect(0, 0, W, H);
+  grain(ctx, W, H, 10);
+
+  const absent = new Set(missing.map(([r, c]) => r * cols + c));
+  const present = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (!absent.has(r * cols + c)) present.push([r, c]);
+
+  // shadows first, so they only land on the backing board inside the holes
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetX = 3;
+  ctx.shadowOffsetY = 5;
+  ctx.fillStyle = "#000";
+  for (const [r, c] of present) {
+    ctx.beginPath();
+    tracePiece(ctx, r, c, CS);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  for (const [r, c] of present) {
+    ctx.save();
+    ctx.beginPath();
+    tracePiece(ctx, r, c, CS);
+    ctx.clip();
+    ctx.drawImage(ic, 0, 0);
+    ctx.restore();
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    tracePiece(ctx, r, c, CS);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "rgba(18,12,28,0.6)";
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(-1.5, -1.5);
+    ctx.beginPath();
+    tracePiece(ctx, r, c, CS);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
+    ctx.stroke();
+    ctx.restore();
+  }
+  return { board: toTexture(bc), image: toTexture(ic) };
+}
+
+/* ---------- toy car (8-Bit Drift) ---------- */
+// Pixel "8" for the roof, like the number on a race car. Drawn rotated so it
+// reads along the car when seen from behind.
+export function carRoofTexture() {
+  const [c, ctx] = canvas(64, 64);
+  ctx.fillStyle = "#f1eee6";
+  ctx.fillRect(0, 0, 64, 64);
+  const glyph = [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."];
+  ctx.fillStyle = "#1d1d20";
+  const s = 7;
+  ctx.translate(32, 32);
+  ctx.rotate(-Math.PI / 2);
+  glyph.forEach((row, y) => {
+    [...row].forEach((ch, x) => {
+      if (ch === "#") ctx.fillRect((x - 2.5) * s, (y - 3.5) * s, s, s);
+    });
+  });
+  const t = toTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  return t;
+}
+
+// Two curved tyre marks fading away behind the car (car-local: +x forward).
+// 1280 px per metre; the car's rear axle sits at x = 486, y = 160.
+export function skidTexture() {
+  const W = 640, H = 320;
+  const [c, ctx] = canvas(W, H);
+  ctx.lineCap = "round";
+  for (const y0 of [160 - 42, 160 + 42]) {
+    const N = 90;
+    for (let i = 0; i < N; i++) {
+      const t0 = i / N, t1 = (i + 1) / N;
+      const pt = (t) => [486 - t * 440, y0 - 110 * Math.pow(t, 1.7)];
+      const [xa, ya] = pt(t0), [xb, yb] = pt(t1);
+      ctx.strokeStyle = `rgba(22,20,26,${0.62 * Math.pow(1 - t0, 1.25)})`;
+      ctx.lineWidth = 14 - t0 * 4;
+      ctx.beginPath();
+      ctx.moveTo(xa, ya);
+      ctx.lineTo(xb, yb);
+      ctx.stroke();
+    }
+  }
+  return toTexture(c);
 }

@@ -9,6 +9,11 @@ import {
   createClock,
   stickyTexture,
   noiseTexture,
+  JIGSAW,
+  tracePiece,
+  jigsawTextures,
+  carRoofTexture,
+  skidTexture,
 } from "./textures.js";
 
 // Units are meters. The desk top sits at y = 0, the wall behind it at z ≈ -0.75,
@@ -643,6 +648,154 @@ export function createWorld({ scene, assets, quality }) {
     for (const x of [-0.11, 0.11]) g.add(box(0.057, 0.01, 0.024, teal, x, y * 2 - 0.002, 0));
     scene.add(g);
     register("everfit", g, [0.1, 0.75, 1], { radius: 0.17 });
+  });
+
+  /* ------------------------------------------------------------ toy car (8-Bit Drift) */
+  step("Warming up the toy car", () => {
+    // The outer group stays unrotated so the camera's focus direction is in desk terms.
+    const g = new THREE.Group();
+    g.position.set(0.22, 0, -0.08);
+    scene.add(g);
+    const yaw = -0.55;
+    const car = new THREE.Group();
+    car.rotation.y = yaw;
+    g.add(car);
+
+    const paper = mat(0xf1eee6, { roughness: 0.45 });
+    const ink = mat(0x1d1d20, { roughness: 0.5 });
+    const glass = mat(0x2a3140, { roughness: 0.15, metalness: 0.2 });
+    const rubber = mat(0x141416, { roughness: 0.9 });
+
+    // wheels: the front pair is steered into the slide
+    const tyreGeo = new THREE.CylinderGeometry(0.0135, 0.0135, 0.014, 16).rotateX(Math.PI / 2);
+    const hubGeo = new THREE.CylinderGeometry(0.0062, 0.0062, 0.0146, 12).rotateX(Math.PI / 2);
+    for (const [x, z] of [[0.042, 0.033], [0.042, -0.033], [-0.042, 0.033], [-0.042, -0.033]]) {
+      const w = new THREE.Group();
+      w.position.set(x, 0.0135, z);
+      if (x > 0) w.rotation.y = 0.5;
+      w.add(mesh(tyreGeo, rubber), mesh(hubGeo, paper));
+      car.add(w);
+    }
+    car.add(box(0.128, 0.012, 0.052, ink, 0, 0.0155, 0));
+    car.add(box(0.124, 0.016, 0.056, paper, 0, 0.0285, 0));
+    car.add(box(0.1, 0.0012, 0.014, ink, 0.004, 0.0367, 0, { cast: false }));
+    car.add(box(0.006, 0.01, 0.058, ink, 0.064, 0.026, 0));
+    car.add(box(0.006, 0.01, 0.058, ink, -0.064, 0.026, 0));
+    car.add(box(0.058, 0.016, 0.05, glass, -0.008, 0.0445, 0));
+    const roofTex = carRoofTexture();
+    const roofSide = paper;
+    car.add(box(0.05, 0.003, 0.046, [roofSide, roofSide, mat(0xffffff, { map: roofTex, roughness: 0.45 }), roofSide, roofSide, roofSide], -0.01, 0.0545, 0));
+    const lamp = mat(0xffd27a, { emissive: 0xffb84a, emissiveIntensity: 1.6 });
+    const tail = mat(0xff4a3a, { emissive: 0xff3b2f, emissiveIntensity: 1.2 });
+    for (const z of [-0.019, 0.019]) {
+      car.add(box(0.003, 0.006, 0.011, lamp, 0.0675, 0.0305, z, { cast: false }));
+      car.add(box(0.003, 0.006, 0.011, tail, -0.0675, 0.0305, z, { cast: false }));
+      car.add(box(0.004, 0.014, 0.003, ink, -0.058, 0.0445, z));
+    }
+    car.add(box(0.014, 0.002, 0.058, ink, -0.063, 0.0545, 0));
+
+    // register before the smoke so the sprites don't inflate the bounds
+    const base = g.position;
+    register("drift", g, [0.3, 0.75, 1], { radius: 0.1, center: new THREE.Vector3(base.x, 0.03, base.z) });
+
+    // tyre marks on the desk, behind the car
+    const skid = new THREE.Group();
+    skid.position.copy(base);
+    skid.rotation.y = yaw;
+    const decal = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.5, 0.25).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({
+        map: skidTexture(),
+        transparent: true,
+        roughness: 1,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+      }),
+    );
+    decal.position.set(-0.17, 0.0012, 0);
+    decal.receiveShadow = true;
+    skid.add(decal);
+    scene.add(skid);
+
+    // a little tyre smoke from the rear wheels
+    const puff = document.createElement("canvas");
+    puff.width = puff.height = 64;
+    const pc = puff.getContext("2d");
+    const grad = pc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    pc.fillStyle = grad;
+    pc.fillRect(0, 0, 64, 64);
+    const puffTex = new THREE.CanvasTexture(puff);
+    const smoke = [];
+    for (let i = 0; i < 8; i++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0, depthWrite: false, color: 0xe4e0d8 }));
+      s.userData.phase = i / 8;
+      s.userData.side = i % 2 ? 1 : -1;
+      car.add(s);
+      smoke.push(s);
+    }
+    world.updaters.push((t) => {
+      for (const s of smoke) {
+        const p = (t * 0.45 + s.userData.phase) % 1;
+        s.position.set(-0.06 - p * 0.07, 0.012 + p * 0.03, s.userData.side * (0.033 + p * 0.012));
+        s.scale.setScalar(0.02 + p * 0.05);
+        s.material.opacity = Math.sin(p * Math.PI) * 0.22;
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------ unfinished jigsaw (World Jigsaw) */
+  step("Spilling the jigsaw pieces", () => {
+    const { cols, rows, missing } = JIGSAW;
+    const cs = 0.04;
+    const BW = cols * cs, BH = rows * cs;
+    const g = new THREE.Group();
+    g.position.set(0.655, 0, 0.3);
+    scene.add(g);
+
+    const tex = jigsawTextures();
+    const board = new THREE.Group();
+    board.rotation.y = 0.1;
+    g.add(board);
+    board.add(box(BW + 0.012, 0.005, BH + 0.012, mat(0x34374a, { roughness: 0.9 }), 0, 0.0025, 0));
+    const face = mesh(new THREE.PlaneGeometry(BW, BH).rotateX(-Math.PI / 2), mat(0xffffff, { map: tex.board, roughness: 0.5 }), { cast: false });
+    face.position.y = 0.0053;
+    board.add(face);
+
+    // loose pieces cut from the same picture, with the same tabs
+    const flip = (s) => ({
+      moveTo: (x, y) => s.moveTo(x, -y),
+      lineTo: (x, y) => s.lineTo(x, -y),
+      bezierCurveTo: (a, b, c, d, e, f) => s.bezierCurveTo(a, -b, c, -d, e, -f),
+      closePath: () => s.closePath(),
+    });
+    const faceMat = mat(0xffffff, { map: tex.image, roughness: 0.5 });
+    const sideMat = mat(0xd8cdb4, { roughness: 0.9 });
+    const loose = [
+      // [cell row, cell col, x, z, rotation]
+      [2, 3, -0.09, 0.158, 0.5],
+      [3, 3, -0.02, 0.172, -0.8],
+      [1, 4, 0.06, 0.15, 2.3],
+      [4, 1, 0.13, 0.168, 1.1],
+    ];
+    for (const [r, c, x, z, rot] of loose) {
+      if (!missing.some(([mr, mc]) => mr === r && mc === c)) continue;
+      const shape = new THREE.Shape();
+      tracePiece(flip(shape), r, c, cs);
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.003, bevelEnabled: false, curveSegments: 6 });
+      const p = geo.attributes.position, uv = geo.attributes.uv;
+      for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / BW, 1 + p.getY(i) / BH);
+      geo.translate(-(c + 0.5) * cs, (r + 0.5) * cs, 0);
+      geo.rotateX(-Math.PI / 2);
+      const piece = mesh(geo, [faceMat, sideMat]);
+      piece.position.set(x, 0, z);
+      piece.rotation.y = rot;
+      g.add(piece);
+    }
+
+    register("jigsaw", g, [0, 1.5, 0.7], { radius: 0.17, center: new THREE.Vector3(0.655, 0.005, 0.34) });
   });
 
   /* ------------------------------------------------------------ paper stacks + tray (decor) */

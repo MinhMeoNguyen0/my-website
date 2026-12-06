@@ -384,6 +384,8 @@ function objectName(id) {
   return {
     everfit: "dumbbell",
     projects: "computer",
+    drift: "car",
+    jigsaw: "puzzle",
     skills: "keyboard",
     walmart: "mug",
     resume: "paper",

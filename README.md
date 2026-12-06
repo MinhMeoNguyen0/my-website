@@ -8,6 +8,8 @@ An interactive 3D office desk built with three.js. Every object on the desk is a
 | Walmart mug | Walmart Global Tech |
 | Dumbbell | Everfit.io |
 | CRT computer | Projects (the screen switches to a project listing) |
+| Toy car (in a drift) | 8-Bit Drift |
+| Unfinished jigsaw | World Jigsaw |
 | Keyboard | Skills |
 | Books + grad cap | Education |
 | Cactus | Off the clock |

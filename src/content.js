@@ -4,6 +4,7 @@
 const GH = "https://github.com/MinhMeoNguyen0";
 const BASE = import.meta.env.BASE_URL; // asset URLs stay correct under any deploy path
 const RESUME = `${BASE}Minh_Nguyen_Resume.pdf`;
+const DRIFT = "https://8bit-drift.vercel.app/";
 
 const chips = (list) => `<div class="chips">${list.map((s) => `<span>${s}</span>`).join("")}</div>`;
 
@@ -56,7 +57,13 @@ export const SECTIONS = [
         <header><h3>8-Bit Drift</h3><span>2026</span></header>
         <p>A procedural one-bit driving playground: custom physics, collisions, drifting, gear shifting and drone flight in plain HTML5 Canvas 2D. GitHub Actions runs simulation, mobile and deploy checks before every GitHub Pages publish.</p>
         ${chips(["JavaScript", "Canvas 2D", "GitHub Actions", "GitHub Pages"])}
-        <div class="links"><a class="btn" href="https://minhmeonguyen0.github.io/8-Bit-Drift/" target="_blank" rel="noopener">Play ↗</a><a class="btn ghost" href="${GH}/8-Bit-Drift" target="_blank" rel="noopener">Code ↗</a></div>
+        <div class="links"><a class="btn" href="${DRIFT}" target="_blank" rel="noopener">Play ↗</a><a class="btn ghost" href="${GH}/8-Bit-Drift" target="_blank" rel="noopener">Code ↗</a></div>
+      </article>
+      <article class="proj">
+        <header><h3>World Jigsaw — Shared Daily Puzzle</h3><span>2026</span></header>
+        <p>One jigsaw for the whole world each day: five moves per anonymous player, live previews, Undo / Confirm and short live chat. Java 21 / Spring Boot services with PostgreSQL behind a React + SVG client. The local game works; the public release is still in progress.</p>
+        ${chips(["React", "TypeScript", "Java 21", "Spring Boot", "PostgreSQL", "WebSocket"])}
+        <div class="links"><a class="btn ghost" href="${GH}/world-jigsaw" target="_blank" rel="noopener">Code ↗</a></div>
       </article>
       <article class="proj">
         <header><h3>Jevsume — ATS Resume Review</h3><span>2026</span></header>
@@ -74,6 +81,42 @@ export const SECTIONS = [
         </ul>
       </details>
       <a class="btn" href="${GH}" target="_blank" rel="noopener">All repos on GitHub ↗</a>`,
+  },
+  {
+    id: "drift",
+    label: "8-Bit Drift",
+    hint: "A one-bit driving playground — playable",
+    title: "8-Bit Drift",
+    kicker: "Procedural one-bit driving playground · 2026",
+    html: `
+      <p>A full-screen, two-tone driving playground with timed single-lap races and calm 8-bit music. The whole game is one standalone HTML file: plain Canvas 2D, procedural artwork and sound, with no build step, libraries or external assets.</p>
+      <ul>
+        <li><b>Four vehicles:</b> an automatic Compact, a five-speed manual Supercar with an H-gate, a planted F1 car with paddle shifting that never skids, and a Drone flown with two thumb sticks.</li>
+        <li><b>Five maps:</b> the Daily Challenge circuit, an easy oval, a figure eight, a Temple map built around the One Pillar Pagoda (Chùa Một Cột), and a parking lot.</li>
+        <li><b>Custom physics:</b> drifting, burnouts, collisions and gear shifting. Races are ranked by lap time plus a penalty for leaving the track.</li>
+        <li><b>Works on phones:</b> an on-screen wheel, pedals and gear stick.</li>
+        <li><b>Shipped carefully:</b> GitHub Actions runs simulation, mobile and deploy checks before every publish, and a failing check keeps the previous version live.</li>
+      </ul>
+      ${chips(["JavaScript", "Canvas 2D", "GitHub Actions", "Vercel", "GitHub Pages"])}
+      <div class="links"><a class="btn" href="${DRIFT}" target="_blank" rel="noopener">Play ↗</a><a class="btn ghost" href="${GH}/8-Bit-Drift" target="_blank" rel="noopener">Code ↗</a></div>`,
+  },
+  {
+    id: "jigsaw",
+    label: "World Jigsaw",
+    hint: "One shared puzzle, five moves each — unfinished",
+    title: "World Jigsaw",
+    kicker: "Five moves each. One shared puzzle. One world. · 2026",
+    html: `
+      <p>A shared daily jigsaw for everyone at once. A new original landscape appears every UTC midnight, each anonymous player gets five moves, and strangers slowly finish the picture together.</p>
+      <ul>
+        <li><b>Draft, preview, confirm:</b> other players see live previews of your moves; Undo takes them back, and only Confirm saves. A confirm is written atomically and is safe to retry if the connection drops.</li>
+        <li><b>Live:</b> board updates over WebSocket and short fading chat over SSE, so a chat outage never blocks a move.</li>
+        <li><b>No sign-up:</b> anonymous identities and basic rate limits, with attribution planned to be anonymised after 30 days.</li>
+        <li><b>Stack:</b> a React + SVG front end, Java 21 / Spring Boot services, PostgreSQL and a separate Java chat relay, tied together by shared JSON-schema contracts.</li>
+      </ul>
+      <p class="muted">Status: the local game works; the public release is still unfinished — like the puzzle on my desk.</p>
+      ${chips(["React", "TypeScript", "SVG", "Java 21", "Spring Boot", "PostgreSQL", "WebSocket", "SSE", "Docker"])}
+      <div class="links"><a class="btn" href="${GH}/world-jigsaw" target="_blank" rel="noopener">Code ↗</a></div>`,
   },
   {
     id: "skills",
@@ -194,7 +237,7 @@ export const SECTIONS = [
   },
 ];
 
-const ORDER = ["about", "walmart", "everfit", "projects", "skills", "education", "hobbies", "resume", "contact"];
+const ORDER = ["about", "walmart", "everfit", "projects", "drift", "jigsaw", "skills", "education", "hobbies", "resume", "contact"];
 SECTIONS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
 export const LAMP = { id: "lamp", label: "Desk lamp", hint: "Click to toggle the light" };
